@@ -1446,15 +1446,24 @@ function ensureStyles() {
         .xmlg-tooltip-name {
             margin-top: 8px;
             padding-top: 8px;
+            /* 浮层只读官方的浮层变量（--border）。
+               不要用 --xdh-clr-hairline / --xdh-color-border：那是
+               XDataHub 窗口里的名字，浮层挂在 body 下，主页面拿到的
+               值跟这里的底色不是一个主题档位。 */
             border-top: 1px solid var(
-                --xdh-color-border,
-                var(--xdh-clr-hairline, rgba(255, 255, 255, 0.12))
+                --border,
+                var(--xdh-surf-overlay-line, rgba(255, 255, 255, 0.12))
             );
             font-size: 11px;
             line-height: 1.35;
             white-space: normal;
             overflow-wrap: break-word;
-            color: var(--xdh-color-text-primary, var(--xdh-clr-ink, #ffffff));
+            /* 同上：跟浮层容器同一个来源。混用 XDataHub 的窗口色时，
+               深底上会印出同深度的字，几乎看不见。 */
+            color: var(
+                --foreground,
+                var(--xdh-surf-overlay-ink, #ffffff)
+            );
         }
         .xmlg-tooltip-fallback {
             display: flex;
@@ -1465,8 +1474,12 @@ function ensureStyles() {
             font-size: 12px;
         }
         .xmlg-tooltip-fallback-label {
-            color: var(--xdh-clr-ink, #ffffff);
-            background: var(--xdh-clr-hairline, rgba(255, 255, 255, 0.12));
+            /* 浮层内部一律读官方浮层变量，跟容器同一套 */
+            color: var(--foreground, var(--xdh-surf-overlay-ink, #ffffff));
+            background: var(
+                --border,
+                var(--xdh-surf-overlay-line, rgba(255, 255, 255, 0.12))
+            );
             padding: 4px 12px;
             border-radius: 999px;
             font-size: 12px;
@@ -1801,7 +1814,13 @@ function ensureStyles() {
         .xmlg-tooltip-hint {
             margin-top: 2px;
             font-size: 10px;
-            opacity: 0.65;
+            /* 次要信息用官方自己的次要文字色（--muted-foreground）：
+               深色 #8a8a8a / 浅色 #494a50，都是在各自底色上量出来的。
+               以前只挂 opacity 靠主色变淡，底色一换就整个糊掉。 */
+            color: var(
+                --muted-foreground,
+                var(--foreground, var(--xdh-surf-overlay-ink, #8a8a8a))
+            );
         }
 ${groupStyles([".xmlg-panel"])}
     `;

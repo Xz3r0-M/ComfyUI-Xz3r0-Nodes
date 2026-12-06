@@ -991,6 +991,11 @@ const GROUP_CSS_TEXT = `
             from { opacity: 0; transform: translate(-50%, -4px); }
             to { opacity: 1; transform: translate(-50%, 0); }
         }
+        /* 浮层配色只认官方的四个名字（底 / 主文字 / 线条 / 次要文字）。
+           这个气泡挂在 document.body 上，拿不到面板里那条「就地改名重定向」，
+           所以千万别读 --xdh-clr-* / --xdh-color-*：那套在 body 上要么取到
+           另一档主题的色，要么整条链断掉变成透明 —— 露出的就是节点底色，
+           看起来像「白底气泡」，和旁边用 --popover 的浮层根本不是一套。 */
         .xmlg-hint {
             position: fixed;
             z-index: 99998;
@@ -999,15 +1004,9 @@ const GROUP_CSS_TEXT = `
             max-width: 260px;
             padding: 5px 8px;
             border-radius: var(--xdh-radius-xs, 4px);
-            background: var(
-                --xdh-color-surface-3,
-                var(--xdh-clr-surface-strong, #1d1d20)
-            );
-            border: 1px solid var(
-                --xdh-clr-hairline,
-                rgba(255, 255, 255, 0.12)
-            );
-            color: var(--xdh-color-text-primary, var(--xdh-clr-ink, #ffffff));
+            background: var(--popover, var(--xdh-surf-overlay-bg, #252525));
+            border: 1px solid var(--border, var(--xdh-surf-overlay-line, #3a3a3a));
+            color: var(--foreground, var(--xdh-surf-overlay-ink, #eeeeee));
             box-shadow: var(
                 --xdh-shadow-popup,
                 0 8px 24px rgba(0, 0, 0, 0.15)
@@ -2640,6 +2639,13 @@ function syncScopeUi(node, options = {}) {
         button.classList.toggle("is-active", active);
         button.classList.toggle("is-empty", (counts[mode] || 0) < 1);
         button.setAttribute("aria-pressed", active ? "true" : "false");
+        // 文案也在这里对齐：胶囊的文字是建按钮时写进去的，切语言之后
+        // 没人重设就一直是旧语言（其余按钮的文字都在别的渲染函数里，
+        // 所以只有这一排会「卡住」）。文本没变就不动，避免多余的重排。
+        const label = scopeLabel(mode);
+        if (button.textContent !== label) {
+            button.textContent = label;
+        }
     }
     const scoped = state.scopeGroup;
     panel.scopeChip.classList.toggle("is-visible", Boolean(scoped));

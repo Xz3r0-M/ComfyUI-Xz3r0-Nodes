@@ -893,6 +893,12 @@ function bindTooltip(
         return;
     }
     if (!(tooltip instanceof HTMLElement)) {
+        // 浮层没准备好（或调用点传了 null）：退到原生 title。
+        // 静默什么都不挂是最糟的结果 —— 用户只会觉得「这按钮没提示」。
+        const fallback = String(resolveTooltipContent(text, target) || "").trim();
+        if (fallback && !target.title) {
+            target.title = fallback;
+        }
         return;
     }
     target.__tooltipData = {
@@ -2130,18 +2136,33 @@ function ensureStyles() {
         .xlora-tooltip.has-thumb .xlora-tooltip-name {
             margin-top: 8px;
             padding-top: 8px;
-            border-top: 1px solid var(--xdh-clr-hairline, rgba(255, 255, 255, 0.14));
+            /* 浮层只读官方的浮层变量（--border），不要用
+               --xdh-clr-hairline：那是 XDataHub 窗口里的名字，
+               浮层挂在 body 下拿到的值跟这里的底色不是一个档位。 */
+            border-top: 1px solid var(
+                --border,
+                var(--xdh-surf-overlay-line, rgba(255, 255, 255, 0.14))
+            );
         }
         .xlora-tooltip-divider {
             margin-top: 6px;
             padding-top: 6px;
-            border-top: 1px solid var(--xdh-clr-hairline, rgba(255, 255, 255, 0.14));
+            border-top: 1px solid var(
+                --border,
+                var(--xdh-surf-overlay-line, rgba(255, 255, 255, 0.14))
+            );
             display: none;
         }
         .xlora-tooltip-note {
             font-size: 11px;
             line-height: 1.35;
-            color: var(--xdh-clr-ink, #f2f2f2);
+            /* 次要信息用官方自己的次要文字色（--muted-foreground）.
+               以前写的是 --xdh-clr-ink：那是 XDataHub 窗口的主文字色，
+               浮层拿到的档位跟自己的底对不上，深色下几乎看不见。 */
+            color: var(
+                --muted-foreground,
+                var(--foreground, var(--xdh-surf-overlay-ink, #8a8a8a))
+            );
             white-space: normal;
             overflow-wrap: break-word;
             word-break: break-word;
@@ -2967,7 +2988,9 @@ function buildTriggerChip(node, triggerWord) {
         tooltip,
         triggerWord.text,
         "",
-        t(
+        // 传函数而不是当场算好的字符串：提示是元素建好时挂上的，
+        // 行元素还会被指纹复用（不重建），写成字符串就会一直念旧语言。
+        () => t(
             "xdatahub.ui.node.xloraget.trigger_chip_hint",
             "Click toggles Enabled / Disabled, the icon on the right copies"
         )
@@ -2992,14 +3015,13 @@ function fillTriggerCell(node, state, item, cell) {
     triggerRefreshBtn.className = "xlora-trigger-refresh";
     triggerRefreshBtn.type = "button";
     triggerRefreshBtn.textContent = "↻";
-    bindTooltip(
-        triggerRefreshBtn,
-        null,
-        t(
-            "xdatahub.ui.node.xloraget.trigger_refresh",
-            "Refresh trigger words and notes from XDataHub"
-        )
-    );
+    // 这里走 bindHint 而不是自绘浮层：它只是一句短说明，
+    // 而且 bindTooltip 第二个参数是浮层元素，传 null 会被直接跳过 ——
+    // 以前就是那样，所以这个按钮一直没有提示。
+    engine.bindHint(triggerRefreshBtn, () => t(
+        "xdatahub.ui.node.xloraget.trigger_refresh",
+        "Refresh trigger words and notes from XDataHub"
+    ));
     triggerRefreshBtn.disabled = item.trigger_words_loading;
     triggerRefreshBtn.dataset.act = "trigger-refresh";
     cell.appendChild(triggerRefreshBtn);
@@ -3043,7 +3065,9 @@ function fillTriggerCell(node, state, item, cell) {
             moreBtn.textContent = expanded
                 ? t("xdatahub.ui.node.xloraget.collapse", "Collapse")
                 : `+${extraCount}`;
-            bindTooltip(moreBtn, null, moreTooltip);
+            // 同 ①：短说明走 bindHint。文案每次重建这一格都会重算
+            // （展开 / 收起不是一个说法），所以拿函数包一层。
+            engine.bindHint(moreBtn, () => moreTooltip);
             moreBtn.dataset.act = "trigger-more";
             cell.appendChild(triggerInline);
             cell.appendChild(moreBtn);
@@ -4622,7 +4646,7 @@ function renderNodeRows(node) {
         bindTooltip(
             active,
             tooltip,
-            t("xdatahub.ui.node.xloraget.activate", "Activate this Lora")
+            () => t("xdatahub.ui.node.xloraget.activate", "Activate this Lora")
         );
         active.appendChild(activeInput);
         active.appendChild(activeTrack);
@@ -4692,7 +4716,7 @@ function renderNodeRows(node) {
         bindTooltip(
             removeBtn,
             tooltip,
-            t("xdatahub.ui.node.xloraget.remove", "Remove")
+            () => t("xdatahub.ui.node.xloraget.remove", "Remove")
         );
         removeBtn.textContent = "✕";
         removeBtn.dataset.act = "remove";
@@ -5542,6 +5566,10 @@ function refreshAllPanelLocales() {
         }
         applyPanelLocale(panelInfo);
         renderNodeRows(node);
+        // 行是「指纹复用」的：内容没变就不重建，于是挂在元素上的文案
+        // 不会自己更新。范围胶囊（未分组 / 全部 / 已分组）也属于这种，
+        // 必须显式再对齐一次。
+        engine.refreshScopeOnly(node);
     });
 }
 
