@@ -1,5 +1,241 @@
 # 更新日志 | Changelog
 
+## 🎉 v2.10.0
+
+<details>
+
+### 1. 🛠️ 增强 `XMediaListGet` 媒体批量列表节点
+`♾️ Xz3r0/XDataHub`
+- 移除 分页 功能
+    - 分页与分组有使用逻辑上的冲突
+- 新增 分组 功能
+    - 可以把列表里的文件分进不同的组
+    - 点「创建分组」按钮，把选中的、还没分组的文件放进一个新组
+    - 也可以把文件直接拖到某个组的组头上，放进那个组
+    - 组里最后一个文件被移除时，这个组会自动取消分组
+- 组头
+    - 箭头：收起 / 展开组内文件
+    - 序列号
+    - 名称：双击可以直接改名
+    - 颜色：14 种可选（不含红色）
+    - 设置按钮：改名、换色、解散分组、连同组内文件一起移除
+    - 按住组头拖动可以整组一起移动
+    - 单击组头：让 ✔ ✖ ⇄ 只作用于这一组，再点一下取消
+- ✔ ✖ ⇄ 的作用范围有三档
+    - 未分组 / 全部 / 已分组
+    - 当前档位会保存在工作流中
+- 新增 列表内拖拽
+    - 按住文件上下拖动可以调整顺序
+    - 文件可以在组之间拖动，拖出组就回到未分组
+- 新增 图片名称 / 视频名称 / 音频名称 三个输出端口
+    - 将列表内已启用的文件名输出给 `XListToPipe` 节点的名称端口
+
+### 2. 🛠️ 增强 `XLoraGet` LoRA 加载节点
+`♾️ Xz3r0/XDataHub`
+- 新增 分组 功能
+    - 组头、✔ ✖ ⇄ 范围档位与 `XMediaListGet` 完全一致
+- 新增 列表内拖拽
+    - 按住 LoRA 卡片上下拖动可以调整加载顺序
+- 新增 触发词快捷复制
+    - 点触发词胶囊右端的图标，复制这个词
+- 悬停预览支持视频封面
+
+### 3. 🛠️ 增强和修复 `XDataHub` 数据中心
+`ComfyUI Web Interface Extension - ComfyUI.Xz3r0.XDataHub`
+- 主题只剩 深色 / 浅色 两档，「跟随 ComfyUI」已移除
+- 新增 主题颜色配置页
+    - 深色和浅色两套分别调整，互不影响
+    - 颜色按 窗口 / 文字 / 线条 / 强调 / 全屏预览 五组排列，共 26 项
+    - 支持导入 `ComfyUI` 官方导出的主题 JSON
+    - 支持把自己的配色导出为 JSON (非 ComfyUI 官方主题格式)
+    - 单项 / 整组 / 全部 都可以恢复默认
+    - 右侧是全屏预览的真实组件样张，改一个颜色立刻能看到
+- 配套节点（`XImageGet`、`XMediaListGet`、`XLoraGet` 等）的界面改为直接使用 `ComfyUI` 主题颜色不再跟随 `XDataHub`
+    - 近期 ComfyUI (前端)版本有对主题颜色等相关做调整, 为确保稳定性 `XDataHub` 以后只会使用自己的颜色
+    - 由于这些节点现在直接使用 `ComfyUI` 主题颜色, 可能导致某些元素的颜色不合适
+- 修复 名称排序
+
+### 4. 🛠️ 增强 `XListToPipe` 列表转管道束节点
+`♾️ Xz3r0/Workflow-Processing`
+- 新增 名称 输入端口
+    - 从 `XMediaListGet` 节点的名称输出端口接收数据
+
+### 5. 🛠️ 增强 8个节点 视觉效果
+- 用不到的参数会自动变灰，不用再猜「这项现在算不算数」
+    - `XImageResize`：缩放基准、整除、补边等选择变化时，用不到的项跟着变灰
+    - `XResolution`：尺寸模式、画面比例变化时，用不到的项跟着变灰
+    - `XAudioProcess`：压缩 / 限幅等开关关闭时对应参数变灰，链式模式下四个步骤各管各的开关
+    - `XAudioSave`：关闭「启用压缩」时，压缩相关参数变灰
+    - `XMath`：开启「使用输入 A」并且真的接了线时，「基础 A」变灰
+    - `XAnyGate10`：关闭「启用递归」时，「递归顺序」变灰
+    - `XLatentLoad`：接了 `Latent` 输入口时，「Latent 文件」变灰
+    - `XMarkdownSave`：头部 / 正文 / 尾部的输入口接线后，对应的手填文本变灰
+
+### 6. 🛠️ 增强 `XResolution` 分辨率设置节点
+`♾️ Xz3r0/Workflow-Processing`
+- 新增 尺寸模式 下拉
+    - Resolution：直接给宽高
+    - Megapixels：定画面比例 + 总像素数
+    - Width only：只填宽度，高度按比例算
+    - Height only：只填高度，宽度按比例算
+- 新增 画面比例 下拉
+    - 选「自定义」会多出两个框，手填 宽 : 高
+    - 选「从图像」用所接图像的比例
+    - 默认项改为 1:1
+
+### 7. 🛠️ 增强 `XImageResize` 图像缩放节点
+`♾️ Xz3r0/Workflow-Processing`
+- 新增 补边（Pad）
+    - 可以补到指定的画面比例，也可以手填画布宽高
+    - 选比例时画布会自动恰好容纳整张图，不会裁掉画面
+    - 补边颜色可自定义
+    - 关闭补边时不做任何校验，不影响原来的用法
+- 新增 补边遮罩 输出
+    - 新补出来的那一圈是 1，原图是 0
+- 缩放基准新增三档
+    - 不缩放（保持原始尺寸，只做整除、偏移和补边）
+    - 按宽度
+    - 按高度
+- 补边的四项设置会一起写进「缩放设置」输出
+
+### 8. 🛠️ 增强 `XImageCompare` 图像和遮罩 A/B 对比节点
+`♾️ Xz3r0/Workflow-Processing`
+- 优化节点界面样式
+- 修复在 `Nodes 2.0` 界面 图片区域滚动 功能不正常的问题
+
+### 9. 🛠️ 增强 `XLinker` 数据透传节点
+`♾️ Xz3r0/Workflow-Processing`
+- 优化节点界面样式
+
+### 10. 🛠️ 增强和修复 `XAnyToString` 任意数据转文本节点
+`♾️ Xz3r0/Workflow-Processing`
+- 修复 `Nodes 2.0` 下结果文字无法选中复制
+
+### 11. 🩹 修复或更改 其他节点
+- 修复部分节点在 `Nodes 2.0` 界面的问题
+- 调整 Tooltip (悬停提示)的样式
+- 修复 ComfyUI 已弃用的API
+- 修复部分节点的问题(我忘了还有什么)
+
+---
+
+### 1. 🛠️ Enhanced `XMediaListGet` Media Batch List Node
+`♾️ Xz3r0/XDataHub`
+- Removed pagination
+    - Pagination conflicted with how grouping is used
+- Added grouping
+    - Files in the list can now be organised into groups
+    - Click the Create Group button to put the selected ungrouped files into a new group
+    - Or drag files straight onto a group header to drop them into that group
+    - A group is ungrouped automatically when its last file is removed
+- Group header
+    - Arrow: collapse / expand the files in the group
+    - Row number
+    - Name: double-click to rename
+    - Colour: 14 options (no red)
+    - Settings button: rename, recolour, dissolve the group, or remove the group together with its files
+    - Hold and drag the header to move the whole group at once
+    - Click the header: ✔ ✖ ⇄ then apply to this group only; click again to cancel
+- ✔ ✖ ⇄ can act on three scopes
+    - Ungrouped / All / Grouped
+    - The current scope is saved in the workflow
+- Added drag reordering inside the list
+    - Hold a file and drag up or down to change its order
+    - Files can be dragged between groups; dragging one out returns it to ungrouped
+- Added three outputs: Image Names / Video Names / Audio Names
+    - They pass the enabled file names in the list to the Name ports of the `XListToPipe` node
+
+### 2. 🛠️ Enhanced `XLoraGet` LoRA Loader Node
+`♾️ Xz3r0/XDataHub`
+- Added grouping
+    - Group headers and the ✔ ✖ ⇄ scope work exactly as in `XMediaListGet`
+- Added drag reordering inside the list
+    - Hold a LoRA card and drag up or down to change the load order
+- Added quick trigger word copying
+    - Click the icon at the right end of a trigger word pill to copy that word
+- Hover preview now supports video covers
+
+### 3. 🛠️ Enhanced & Fixed `XDataHub` Data Center
+`ComfyUI Web Interface Extension - ComfyUI.Xz3r0.XDataHub`
+- The theme is now Dark / Light only — Follow ComfyUI has been removed
+- Added a theme colour editor
+    - Dark and light are adjusted separately and never affect each other
+    - Colours are grouped as Window / Text / Lines / Accent / Fullscreen Preview, 26 in total
+    - Can import theme JSON exported from `ComfyUI` itself
+    - Can export your own colours as JSON (not in ComfyUI's official theme format)
+    - Single colour / whole group / everything can be reset to default
+    - The right side is a live fullscreen preview of real components, so every change is visible instantly
+- Companion nodes (`XImageGet`, `XMediaListGet`, `XLoraGet` and others) now use `ComfyUI` theme colours directly and no longer follow `XDataHub`
+    - Recent ComfyUI (frontend) versions have been changing theme colours and related behaviour; to stay stable, `XDataHub` will only use its own colours from now on
+    - Because these nodes now take colours straight from `ComfyUI`, some elements may end up with colours that do not suit them
+- Fixed name sorting
+
+### 4. 🛠️ Enhanced `XListToPipe` List-to-Pipe Node
+`♾️ Xz3r0/Workflow-Processing`
+- Added a Name input port
+    - It receives data from the name outputs of `XMediaListGet`
+
+### 5. 🛠️ Enhanced Visual Feedback in 8 Nodes
+- Settings that would be ignored now grey themselves out, so you never have to guess whether a value still counts
+    - `XImageResize`: scale basis, divisible and padding choices grey out whatever no longer applies
+    - `XResolution`: size mode and aspect ratio grey out whatever no longer applies
+    - `XAudioProcess`: compression and limiting parameters grey out when their toggles are Disabled; each of the four Chain steps has its own switch
+    - `XAudioSave`: compression parameters grey out when Enable Compression is Disabled
+    - `XMath`: Basic A greys out when Use Input A is Enabled and that input port is actually linked
+    - `XAnyGate10`: Recursive Order greys out when Enable Recursive is Disabled
+    - `XLatentLoad`: Latent File greys out once the latent input port is linked
+    - `XMarkdownSave`: each manual text box greys out once its matching input port is linked
+
+### 6. 🛠️ Enhanced `XResolution` Resolution Node
+`♾️ Xz3r0/Workflow-Processing`
+- Added a Size Mode dropdown
+    - Resolution: give width and height directly
+    - Megapixels: pick an aspect ratio plus a total pixel count
+    - Width only: give only the width, height follows the ratio
+    - Height only: give only the height, width follows the ratio
+- Added an Aspect Ratio dropdown
+    - Custom adds two fields so you can type your own width : height
+    - From image takes the ratio from the connected image
+    - The default is now 1:1
+
+### 7. 🛠️ Enhanced `XImageResize` Image Resize Node
+`♾️ Xz3r0/Workflow-Processing`
+- Added padding
+    - Pad to a chosen aspect ratio, or type the canvas width and height yourself
+    - With a ratio the canvas always fits the whole picture, so nothing is cropped
+    - Padding colour is configurable
+    - Nothing is validated while padding is Disabled, so existing usage is unaffected
+- Added a Pad Mask output
+    - 1 on the newly added border, 0 on the original picture
+- Three new scaling modes
+    - None (keep the original size; only divisible, offset and padding apply)
+    - Width
+    - Height
+- The four padding settings are carried in the Resize Settings output
+
+### 8. 🛠️ Enhanced `XImageCompare` Image & Mask A/B Comparison Node
+`♾️ Xz3r0/Workflow-Processing`
+- Refined the node panel styling
+- Fixed the image area not scrolling under `Nodes 2.0`
+
+### 9. 🛠️ Enhanced `XLinker` Data Passthrough Node
+`♾️ Xz3r0/Workflow-Processing`
+- Refined the node panel styling
+
+### 10. 🛠️ Enhanced & Fixed `XAnyToString` Any-to-String Node
+`♾️ Xz3r0/Workflow-Processing`
+- Fixed the result text not being selectable or copyable under `Nodes 2.0`
+
+### 11. 🩹 Fixed or Changed Other Nodes
+- Fixed some nodes misbehaving under `Nodes 2.0`
+- Adjusted tooltip styling
+- Fixed use of deprecated `ComfyUI` APIs
+- Fixed issues in a few other nodes (forgot what else)
+
+</details>
+
+---
+
 ## 🎉 v2.9.2
 
 <details>
