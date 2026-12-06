@@ -2,6 +2,11 @@
 
 ## 🎉 v2.10.0
 
+> [!WARNING]
+> 部分节点 (比如 `XResolution` 和 `XImageResize`) 界面中的功能布局有所调整, 需要手动对工作流中已有的节点进行重新加载 (Recreate node - 重建节点) 否则数据会出错
+>  
+> The functional layout of some node (e.g. `XResolution` and `XImageResize`) interfaces has been adjusted. You need to manually reload(Recreate node) existing nodes in the workflow; otherwise, data errors will occur
+
 <details>
 
 ### 1. 🛠️ 增强 `XMediaListGet` 媒体批量列表节点
