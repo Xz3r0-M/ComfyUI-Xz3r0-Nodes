@@ -1106,10 +1106,11 @@ function ensureStyles() {
                 rgba(255, 255, 255, 0.14)
             );
             border-radius: var(--xdh-radius-sm, 8px);
-            background: var(
-                --xdh-clr-surface-strong,
-                rgba(32, 32, 36, 0.92)
-            );
+            /* 底必须透明：露出节点窗口本身的颜色（--node）。
+               以前这里填的是 --xdh-clr-surface-strong，而行卡片（.xlora-row）
+               也用它，于是「卡片的底」和「列表的底」完全同色，整块糊成一片。
+               **别改回 surface-strong。** */
+            background: transparent;
             overflow: hidden;
         }
         /* 卡片顶盖上的按钮：建组 / ✔ ✖ ⇄ / 范围胶囊。
@@ -1129,8 +1130,8 @@ function ensureStyles() {
                 rgba(255, 255, 255, 0.14)
             );
             border-radius: var(--xdh-radius-sm, 8px) var(--xdh-radius-sm, 8px) 0 0;
-            /* 和 XMediaListGet 的工具栏同一个底色（surface-soft） */
-            background: var(--xdh-clr-surface-soft, #161618);
+            /* 与列表壳同一步调：不填色，透出节点底。分隔靠下面那条 1px 边框 */
+            background: transparent;
             box-sizing: border-box;
         }
         .xlora-tbtn {
@@ -1184,7 +1185,8 @@ function ensureStyles() {
                 rgba(255, 255, 255, 0.14)
             );
             border-radius: 0 0 var(--xdh-radius-sm, 8px) var(--xdh-radius-sm, 8px);
-            background: var(--xdh-clr-surface-soft, #161618);
+            /* 底部状态栏也透明：上面的 1px 边框已经把它和列表分开了 */
+            background: transparent;
             box-sizing: border-box;
         }
         .xlora-footer-info {

@@ -833,7 +833,11 @@ function ensureStyles() {
             min-height: 0;
             border: 1px solid var(--xmlg-border);
             border-radius: var(--xdh-radius-sm, 8px);
-            background: var(--xmlg-surface-strong);
+            /* 底必须透明：露出节点窗口本身的颜色（--node）。
+               以前这里和行卡片用同一个颜色，于是「卡片的底」和「列表的底」
+               一模一样，整块糊成一片。透了之后卡片（--xmlg-surface-strong，
+               比节点亮一档）才有边界。**别改回 surface-strong。** */
+            background: transparent;
             overflow: hidden;
         }
         .xmlg-meta {
@@ -898,7 +902,10 @@ function ensureStyles() {
             border: none;
             border-bottom: 1px solid var(--xmlg-border);
             border-radius: var(--xdh-radius-sm, 8px) var(--xdh-radius-sm, 8px) 0 0;
-            background: var(--xmlg-surface);
+            /* 跟列表壳同一步调：不填色，透出节点底。
+               分隔靠下面那条 1px 边框。（写成 surface 也行——它就是 --node——
+               但 --node 拿不到时会兜底成菜单色，反而冒出一个色块） */
+            background: transparent;
             box-sizing: border-box;
         }
         .xmlg-list-toolbar label {
@@ -984,7 +991,8 @@ function ensureStyles() {
             flex: 1 1 0;
             border: none;
             border-radius: 0;
-            background: var(--xmlg-surface-strong);
+            /* 同上：列表的滚动区不填色，直接透出节点窗口的底 */
+            background: transparent;
             /* 右边不留白。滑块自己带 2px 内缩，所以卡片贴着槽 → 卡片到
                滑块 2px、滑块到列表边缘也是 2px，左右正好 1:1；只要再给
                padding 就会变成「左边比右边宽一倍」。——和 XLoraGet 同值。 */
@@ -1304,7 +1312,8 @@ function ensureStyles() {
             padding: 4px 10px;
             border-top: 1px solid var(--xmlg-border);
             border-radius: 0 0 var(--xdh-radius-sm, 8px) var(--xdh-radius-sm, 8px);
-            background: var(--xmlg-surface);
+            /* 底部状态栏也透明：上面的 1px 边框已经把它和列表分开了 */
+            background: transparent;
             box-sizing: border-box;
         }
         .xmlg-total {
