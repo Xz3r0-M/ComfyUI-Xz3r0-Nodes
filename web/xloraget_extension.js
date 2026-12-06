@@ -1401,7 +1401,11 @@ function ensureStyles() {
         }
         /* 滚动条：和 XMediaListGet 的 .xmlg-list **完全一致**（那边以前用的
            变量要等分组引擎注入才存在，拿不到值时整条声明失效，两个节点就
-           渲染成了两套不同的滚动条）。 */
+           渲染成了两套不同的滚动条）。
+
+           颜色用官方调色板的 --muted，逐项对齐前端自带的 scrollbar-custom：
+           滑块 --muted、10px、9999px 圆角、2px 透明边框、轨道透明、
+           悬停不变色。 */
         .xlora-list::-webkit-scrollbar {
             width: 10px;
             height: 10px;
@@ -1412,13 +1416,13 @@ function ensureStyles() {
         .xlora-list::-webkit-scrollbar-thumb {
             /* 透明边框 + background-clip：滑块只画中间 6px，两边各留
                2px，看起来是一条悬着的小圆条，而不是贴着边缘的宽条 */
-            background: var(--xdh-scrollbar-thumb, #555);
+            background: var(--muted, #555);
             background-clip: content-box;
             border: 2px solid transparent;
             border-radius: 999px;
         }
         .xlora-list::-webkit-scrollbar-thumb:hover {
-            background: var(--xdh-scrollbar-thumb-hover, #777);
+            background: var(--muted, #555);
             background-clip: content-box;
         }
         .xlora-list::-webkit-scrollbar-corner {
@@ -1429,7 +1433,7 @@ function ensureStyles() {
             .xlora-list {
                 scrollbar-width: thin;
                 scrollbar-color:
-                    var(--xdh-scrollbar-thumb, #555) transparent;
+                    var(--muted, #555) transparent;
             }
         }
         /* 工具栏里成组按钮之间的细竖线：刷新 / 建组 / 批量开关
@@ -1735,20 +1739,22 @@ function ensureStyles() {
             overflow-x: auto;
             overflow-y: hidden;
             scrollbar-width: auto;
-            scrollbar-color: var(--xdh-scrollbar-thumb, #555) var(--xdh-scrollbar-track, transparent);
+            scrollbar-color: var(--muted, #555) transparent;
         }
+        /* 这一条和下面展开面板里那条都是同一个节点的滚动条，
+           颜色跟列表取同一个 --muted，只是尺寸更小（行内横条 6px）。 */
         .xlora-trigger-inline::-webkit-scrollbar {
             height: 6px;
         }
         .xlora-trigger-inline::-webkit-scrollbar-track {
-            background: var(--xdh-scrollbar-track, transparent);
+            background: transparent;
         }
         .xlora-trigger-inline::-webkit-scrollbar-thumb {
-            background: var(--xdh-scrollbar-thumb, #555);
+            background: var(--muted, #555);
             border-radius: 4px;
         }
         .xlora-trigger-inline::-webkit-scrollbar-thumb:hover {
-            background: var(--xdh-scrollbar-thumb-hover, #777);
+            background: var(--muted, #555);
         }
         .xlora-trigger-chip {
             width: 112px;
@@ -1856,21 +1862,21 @@ function ensureStyles() {
             overscroll-behavior: contain;
             padding-right: 2px;
             scrollbar-width: auto;
-            scrollbar-color: var(--xdh-scrollbar-thumb, #555) var(--xdh-scrollbar-track, transparent);
+            scrollbar-color: var(--muted, #555) transparent;
         }
         .xlora-trigger-panel-list::-webkit-scrollbar {
             width: 10px;
             height: 10px;
         }
         .xlora-trigger-panel-list::-webkit-scrollbar-track {
-            background: var(--xdh-scrollbar-track, transparent);
+            background: transparent;
         }
         .xlora-trigger-panel-list::-webkit-scrollbar-thumb {
-            background: var(--xdh-scrollbar-thumb, #555);
+            background: var(--muted, #555);
             border-radius: 4px;
         }
         .xlora-trigger-panel-list::-webkit-scrollbar-thumb:hover {
-            background: var(--xdh-scrollbar-thumb-hover, #777);
+            background: var(--muted, #555);
         }
         .xlora-trigger-panel-empty {
             font-size: 11px;

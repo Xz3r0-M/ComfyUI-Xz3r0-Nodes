@@ -1006,7 +1006,11 @@ function ensureStyles() {
            以前这里写的是 var(--xmlg-scroll-thumb)，而它定义在分组引擎的样式
            块里（要等引擎注入才存在）；没拿到值时整条 scrollbar-color 失效 →
            浏览器退回另一套滚动条渲染，于是两个节点的滚动条宽度、位置都不同。
-           这里一律用带字面兜底的 var(--xdh-scrollbar-thumb, …)。 */
+
+           颜色用官方调色板的 --muted：前端自带一个 scrollbar-custom 定义
+           （design-system/css/style.css），滑块就是 --muted、10px、9999px
+           圆角、2px 透明边框、轨道透明、悬停不变色。这里逐项对齐它，
+           免得节点里一条灰条、旁边官方组件另一条。 */
         .xmlg-list::-webkit-scrollbar {
             width: 10px;
             height: 10px;
@@ -1017,13 +1021,13 @@ function ensureStyles() {
         .xmlg-list::-webkit-scrollbar-thumb {
             /* 透明边框 + background-clip：滑块只画中间 6px，两边各留
                2px，看起来是一条悬着的小圆条，而不是贴着边缘的宽条 */
-            background: var(--xdh-scrollbar-thumb, #555);
+            background: var(--muted, #555);
             background-clip: content-box;
             border: 2px solid transparent;
             border-radius: 999px;
         }
         .xmlg-list::-webkit-scrollbar-thumb:hover {
-            background: var(--xdh-scrollbar-thumb-hover, #777);
+            background: var(--muted, #555);
             background-clip: content-box;
         }
         .xmlg-list::-webkit-scrollbar-corner {
@@ -1035,7 +1039,7 @@ function ensureStyles() {
             .xmlg-list {
                 scrollbar-width: thin;
                 scrollbar-color:
-                    var(--xdh-scrollbar-thumb, #555) transparent;
+                    var(--muted, #555) transparent;
             }
         }
         .xmlg-row.xmlg-media-row {

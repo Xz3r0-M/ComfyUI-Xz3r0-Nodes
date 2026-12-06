@@ -693,20 +693,22 @@ function ensureStyles() {
             resize: none;
             outline: none;
             font-family: inherit;
-            scrollbar-color: var(--xdh-scrollbar-thumb, #555) var(--xdh-scrollbar-track, transparent);
+            scrollbar-color: var(--muted, #555) transparent;
         }
+        /* 文本预览也是节点面板里的一块，滚动条颜色跟 XMediaListGet /
+           XLoraGet 取同一个官方 --muted（见前端 scrollbar-custom 定义）。 */
         .ximageget-preview .ximageget-text-preview::-webkit-scrollbar {
             width: 10px;
         }
         .ximageget-preview .ximageget-text-preview::-webkit-scrollbar-track {
-            background: var(--xdh-scrollbar-track, transparent);
+            background: transparent;
         }
         .ximageget-preview .ximageget-text-preview::-webkit-scrollbar-thumb {
-            background: var(--xdh-scrollbar-thumb, #555);
+            background: var(--muted, #555);
             border-radius: 4px;
         }
         .ximageget-preview .ximageget-text-preview::-webkit-scrollbar-thumb:hover {
-            background: var(--xdh-scrollbar-thumb-hover, #777);
+            background: var(--muted, #555);
         }
         .ximageget-preview.is-text .ximageget-text-preview {
             display: block;
