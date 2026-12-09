@@ -225,6 +225,9 @@ brainstorms/
 tests/
 web/test
 
+# 节点展厅
+node-museum/
+
 # Xz3r0-Project-files
 AGENTS.md
 .agents/
